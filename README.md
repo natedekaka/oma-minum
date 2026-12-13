@@ -88,7 +88,7 @@ Catatan:
 
 ### Notifikasi suara
 
-Urutan mesin suara yang dicoba widget: `omarchy-voice say` (model suara Omarchy, bila sudah disetup) → `espeak-ng -v <lang>` → `espeak -v <lang>` → `edge-tts` via `uvx` (`id-ID-GadisNeural` untuk `id`, `en-US-AriaNeural` untuk `en`, `ms-MY-YasminNeural` untuk `ms`) yang diputar dengan `pw-play`. Jalur `edge-tts` membutuhkan internet; jalur model Omarchy/ESpeak bekerja offline. Kegagalan suara tidak mengganggu notifikasi visual.
+Urutan mesin suara yang dicoba widget: `omarchy-voice say` (model suara Omarchy, bila sudah disetup) → `espeak-ng -v <lang>` → `espeak -v <lang>` → `edge-tts@7.4.2` via `uvx` (versi pinned; `id-ID-GadisNeural` untuk `id`, `en-US-AriaNeural` untuk `en`, `ms-MY-YasminNeural` untuk `ms`) yang diputar dengan `pw-play`. Jalur `edge-tts` membutuhkan internet; jalur model Omarchy/ESpeak bekerja offline. Kegagalan suara tidak mengganggu notifikasi visual.
 
 Frasa yang dibunyikan (contoh Bahasa Indonesia / English):
 

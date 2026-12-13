@@ -204,8 +204,8 @@ BarWidget {
       'if command -v espeak-ng >/dev/null 2>&1; then exec espeak-ng -v "$lang" -s 165 "$t"; fi; ' +
       'if command -v espeak >/dev/null 2>&1; then exec espeak -v "$lang" -s 165 "$t"; fi; ' +
       'case "$lang" in id) voice=id-ID-GadisNeural;; ms) voice=ms-MY-YasminNeural;; *) voice=en-US-AriaNeural;; esac; ' +
-      'f="${XDG_RUNTIME_DIR:-/tmp/opencode}/oma-minum-say.mp3"; rm -f "$f"; ' +
-      'if command -v uvx >/dev/null 2>&1 && uvx edge-tts --voice "$voice" --text "$t" --write-media "$f" >/dev/null 2>&1 && command -v pw-play >/dev/null 2>&1; then pw-play "$f" >/dev/null 2>&1; rm -f "$f"; fi'
+      'd="${XDG_RUNTIME_DIR:-$HOME/.local/state}"; mkdir -p "$d"; f="$d/oma-minum-say.mp3"; rm -f "$f"; ' +
+      'if command -v uvx >/dev/null 2>&1 && uvx edge-tts@7.4.2 --voice "$voice" --text "$t" --write-media "$f" >/dev/null 2>&1 && command -v pw-play >/dev/null 2>&1; then pw-play "$f" >/dev/null 2>&1; rm -f "$f"; fi'
     Util.execArgv(["bash", "-c", script, "bash", text, voiceLanguage])
   }
 
