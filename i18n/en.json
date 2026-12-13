@@ -1,0 +1,17 @@
+{
+  "water.title": "Water reminder",
+  "water.due": "Drink!",
+  "water.inMinutes": "%1 min",
+  "water.countdown": "%1:%2",
+  "water.tooltip": "Water: %1. Left-click details, right-click drank",
+  "water.glasses": { "one": "%1 glass today (goal %2)", "other": "%1 glasses today (goal %2)" },
+  "water.lastDrank": "Last drink at %1",
+  "water.never": "No drinks recorded yet",
+  "water.drankButton": "I drank water",
+  "water.notifyTitle": "Time to drink water",
+  "water.notifyBody": "Take a break and drink a glass of water, then click the cup in the bar.",
+  "water.drankTitle": "Drink recorded",
+  "water.drankBody": "Next reminder in %1 minutes.",
+  "water.goalTitle": "Water goal reached",
+  "water.goalBody": "You reached the water target for today. Well done."
+}
