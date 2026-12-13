@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "id": "daniarsyah.water",
-  "name": "Water Reminder",
-  "version": "1.0.0",
+  "id": "oma-minum",
+  "name": "Oma Minum",
+  "version": "1.0.1",
   "author": "daniarsyah",
   "description": "Reminds you to drink water on a timer, with a daily glass counter",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
   "barWidget": {
-    "displayName": "Water reminder",
+    "displayName": "Oma Minum",
     "description": "Shows the time until the next water reminder; right-click to record a drink. Per-widget settings: language (system/id/en) and sound (true/false) control the spoken notifications.",
     "category": "Tools",
     "allowMultiple": false,

@@ -1,4 +1,4 @@
-# Omarchy Water Reminder — `daniarsyah.water`
+# Oma Minum — `oma-minum`
 
 A bar-widget plugin for the [Omarchy](https://omarchy.org) shell that reminds you to drink water on a timer: a countdown with progress track in the bar, a details popup with a daily glass tracker, and visual + spoken notifications when a drink is due, recorded, or the daily goal is reached. Spoken notifications follow the widget's own language setting (`system` / `id` / `en`).
 
@@ -27,10 +27,10 @@ A bar-widget plugin for the [Omarchy](https://omarchy.org) shell that reminds yo
 ### Cara resmi Omarchy (disarankan)
 
 ```bash
-omarchy plugin add https://github.com/natedekaka/omarchy-water-reminder.git --enable --yes
+omarchy plugin add https://github.com/natedekaka/oma-minum.git --enable --yes
 ```
 
-Perintah ini men-clone repo ke `~/.config/omarchy/plugins/daniarsyah.water` lalu menaruh widget di section kanan bar (sesuai `defaultSection` pada manifest). Bila widget belum muncul, restart shell:
+Perintah ini men-clone repo ke `~/.config/omarchy/plugins/oma-minum` lalu menaruh widget di section kanan bar (sesuai `defaultSection` pada manifest). Bila widget belum muncul, restart shell:
 
 ```bash
 omarchy-restart-shell
@@ -39,24 +39,24 @@ omarchy-restart-shell
 ### Manual dengan git clone
 
 ```bash
-git clone https://github.com/natedekaka/omarchy-water-reminder.git ~/.config/omarchy/plugins/daniarsyah.water
-omarchy plugin validate ~/.config/omarchy/plugins/daniarsyah.water
-omarchy bar put daniarsyah.water --section right
+git clone https://github.com/natedekaka/oma-minum.git ~/.config/omarchy/plugins/oma-minum
+omarchy plugin validate ~/.config/omarchy/plugins/oma-minum
+omarchy bar put oma-minum --section right
 omarchy-restart-shell   # bila widget belum muncul
 ```
 
-Nama folder tujuan harus `daniarsyah.water`, mengikuti `id` pada `manifest.json`.
+Nama folder tujuan harus `oma-minum`, mengikuti `id` pada `manifest.json`.
 
 Setelah terpasang, aktifkan Bahasa Indonesia bila diinginkan (default mengikuti bahasa shell):
 
 ```bash
-omarchy bar set daniarsyah.water language id
+omarchy bar set oma-minum language id
 ```
 
 ### Memperbarui
 
 ```bash
-omarchy plugin update daniarsyah.water
+omarchy plugin update oma-minum
 ```
 
 ## Cara menggunakan
@@ -75,10 +75,10 @@ Timer hanya berjalan selama widget terpasang di bar. Catatan gelas disimpan di m
 
 | Setting | Default | Nilai yang diterima | Contoh perintah |
 | --- | --- | --- | --- |
-| `intervalMinutes` | `60` | 1–480 | `omarchy bar set daniarsyah.water intervalMinutes 45` |
-| `dailyGoal` | `8` | 1–20 | `omarchy bar set daniarsyah.water dailyGoal 6` |
-| `language` | `system` | `system` / `id` / `en` | `omarchy bar set daniarsyah.water language id` |
-| `sound` | `true` | `true` / `false` | `omarchy bar set daniarsyah.water sound false` |
+| `intervalMinutes` | `60` | 1–480 | `omarchy bar set oma-minum intervalMinutes 45` |
+| `dailyGoal` | `8` | 1–20 | `omarchy bar set oma-minum dailyGoal 6` |
+| `language` | `system` | `system` / `id` / `en` | `omarchy bar set oma-minum language id` |
+| `sound` | `true` | `true` / `false` | `omarchy bar set oma-minum sound false` |
 
 Catatan:
 
@@ -101,31 +101,31 @@ Frasa yang dibunyikan (contoh Bahasa Indonesia / English):
 1. Lepas widget dari bar — hapus entry-nya di `~/.config/omarchy/shell.json` (butuh `jq`):
 
    ```bash
-   jq '.bar.layout |= map_values(map(select(.id != "daniarsyah.water")))' ~/.config/omarchy/shell.json > /tmp/shell.json && mv /tmp/shell.json ~/.config/omarchy/shell.json
+   jq '.bar.layout |= map_values(map(select(.id != "oma-minum")))' ~/.config/omarchy/shell.json > /tmp/shell.json && mv /tmp/shell.json ~/.config/omarchy/shell.json
    ```
 
-   Cara manual: edit file yang sama dan hapus objek `{"id": "daniarsyah.water", ...}` dari section layout mana pun. Langkah ini sekaligus menghapus semua setting widget.
+   Cara manual: edit file yang sama dan hapus objek `{"id": "oma-minum", ...}` dari section layout mana pun. Langkah ini sekaligus menghapus semua setting widget.
 
 2. Hapus plugin:
 
    ```bash
-   omarchy plugin remove daniarsyah.water --yes
+   omarchy plugin remove oma-minum --yes
    ```
 
-   Tanpa `--yes`, perintah meminta konfirmasi interaktif. Karena folder hasil clone memiliki `.git`, `plugin remove` menghapusnya permanen; folder tanpa `.git` dipindahkan ke backup `.bak` oleh perintah yang sama. Alternatif manual: `rm -rf ~/.config/omarchy/plugins/daniarsyah.water`.
+   Tanpa `--yes`, perintah meminta konfirmasi interaktif. Karena folder hasil clone memiliki `.git`, `plugin remove` menghapusnya permanen; folder tanpa `.git` dipindahkan ke backup `.bak` oleh perintah yang sama. Alternatif manual: `rm -rf ~/.config/omarchy/plugins/oma-minum`.
 
 3. Restart shell dan verifikasi bersih:
 
    ```bash
    omarchy-restart-shell
-   ls ~/.config/omarchy/plugins/daniarsyah.water   # harus menjawab: No such file or directory
+   ls ~/.config/omarchy/plugins/oma-minum   # harus menjawab: No such file or directory
    ```
 
 ## Troubleshooting
 
-- **Widget tidak muncul**: pastikan folder plugin bernama `daniarsyah.water` dan berisi `manifest.json` di root, jalankan `omarchy plugin validate ~/.config/omarchy/plugins/daniarsyah.water`, lalu `omarchy-restart-shell`.
-- **Suara tidak bunyi**: cek `omarchy bar get daniarsyah.water sound` harus `true`; jalur `edge-tts` butuh internet — sebagai gantinya setup model suara Omarchy (`omarchy models use best voice`) atau pasang `espeak-ng`.
-- **Bahasa tidak berubah**: jalankan `omarchy bar set daniarsyah.water language id`, lalu restart shell bila label bar belum berubah.
+- **Widget tidak muncul**: pastikan folder plugin bernama `oma-minum` dan berisi `manifest.json` di root, jalankan `omarchy plugin validate ~/.config/omarchy/plugins/oma-minum`, lalu `omarchy-restart-shell`.
+- **Suara tidak bunyi**: cek `omarchy bar get oma-minum sound` harus `true`; jalur `edge-tts` butuh internet — sebagai gantinya setup model suara Omarchy (`omarchy models use best voice`) atau pasang `espeak-ng`.
+- **Bahasa tidak berubah**: jalankan `omarchy bar set oma-minum language id`, lalu restart shell bila label bar belum berubah.
 - **Hitung mundur terasa mundur dari awal**: restart shell mengulang hitung mundur dari `intervalMinutes` penuh; klik kanan widget untuk mencatat minum dan memulai siklus baru.
 
 ## Lisensi

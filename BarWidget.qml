@@ -3,17 +3,17 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// Small water reminder for the bar. Counts down to the next drink, turns urgent
+// Oma Minum — small water reminder for the bar. Counts down to the next drink, turns urgent
 // when due, and keeps a count of glasses recorded today.
 // Left-click opens the details popup, right-click records a drink.
 // Interval, daily goal, language, and sound can be tuned in the widget's
-// shell.json entry, e.g. { "id": "daniarsyah.water", "intervalMinutes": 45,
+// shell.json entry, e.g. { "id": "oma-minum", "intervalMinutes": 45,
 // "dailyGoal": 8, "language": "id", "sound": true }.
 // Language "system" follows Setup > Region > Language; "id"/"en" pin this
 // widget (and its spoken notifications) to that language.
 BarWidget {
   id: root
-  moduleName: "daniarsyah.water"
+  moduleName: "oma-minum"
 
   readonly property int intervalMinutes: clamped(setting("intervalMinutes", 60), 60, 1, 480)
   readonly property int dailyGoal: clamped(setting("dailyGoal", 8), 8, 1, 20)
@@ -204,7 +204,7 @@ BarWidget {
       'if command -v espeak-ng >/dev/null 2>&1; then exec espeak-ng -v "$lang" -s 165 "$t"; fi; ' +
       'if command -v espeak >/dev/null 2>&1; then exec espeak -v "$lang" -s 165 "$t"; fi; ' +
       'case "$lang" in id) voice=id-ID-GadisNeural;; ms) voice=ms-MY-YasminNeural;; *) voice=en-US-AriaNeural;; esac; ' +
-      'f="${XDG_RUNTIME_DIR:-/tmp/opencode}/daniarsyah-water-say.mp3"; rm -f "$f"; ' +
+      'f="${XDG_RUNTIME_DIR:-/tmp/opencode}/oma-minum-say.mp3"; rm -f "$f"; ' +
       'if command -v uvx >/dev/null 2>&1 && uvx edge-tts --voice "$voice" --text "$t" --write-media "$f" >/dev/null 2>&1 && command -v pw-play >/dev/null 2>&1; then pw-play "$f" >/dev/null 2>&1; rm -f "$f"; fi'
     Util.execArgv(["bash", "-c", script, "bash", text, voiceLanguage])
   }
