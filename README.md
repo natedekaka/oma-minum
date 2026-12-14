@@ -20,7 +20,7 @@ A bar-widget plugin for the [Omarchy](https://omarchy.org) shell that reminds yo
 
 - Omarchy dengan shell Quickshell yang mendukung plugin `bar-widget`.
 - `git` untuk memasang lewat `omarchy plugin add` / clone manual.
-- Suara (opsional): salah satu dari model suara Omarchy (`omarchy models use best voice`), `espeak-ng`/`espeak` yang terpasang, atau `uv` (`uvx`) + `pw-play` + koneksi internet untuk TTS `edge-tts`. Tanpa ketiganya, widget hanya memberi notifikasi visual.
+- Suara (opsional, sepenuhnya lokal/offline): model suara Omarchy (`omarchy models use best voice`) atau `espeak-ng`/`espeak` yang terpasang. Tanpa keduanya, widget hanya memberi notifikasi visual; tidak ada teks yang dikirim ke layanan online.
 
 ## Cara pasang
 
@@ -88,7 +88,7 @@ Catatan:
 
 ### Notifikasi suara
 
-Urutan mesin suara yang dicoba widget: `omarchy-voice say` (model suara Omarchy, bila sudah disetup) → `espeak-ng -v <lang>` → `espeak -v <lang>` → `edge-tts@7.4.2` via `uvx` (versi pinned; `id-ID-GadisNeural` untuk `id`, `en-US-AriaNeural` untuk `en`, `ms-MY-YasminNeural` untuk `ms`) yang diputar dengan `pw-play`. Jalur `edge-tts` membutuhkan internet; jalur model Omarchy/ESpeak bekerja offline. Kegagalan suara tidak mengganggu notifikasi visual.
+Urutan mesin suara yang dicoba widget, semuanya lokal dan offline: `omarchy-voice say` (model suara Omarchy, bila sudah disetup) → `espeak-ng -v <lang>` → `espeak -v <lang>`. Tidak ada teks pengingat yang dikirim ke layanan online. Kegagalan suara tidak mengganggu notifikasi visual.
 
 Frasa yang dibunyikan (contoh Bahasa Indonesia / English):
 
@@ -124,7 +124,7 @@ Frasa yang dibunyikan (contoh Bahasa Indonesia / English):
 ## Troubleshooting
 
 - **Widget tidak muncul**: pastikan folder plugin bernama `oma-minum` dan berisi `manifest.json` di root, jalankan `omarchy plugin validate ~/.config/omarchy/plugins/oma-minum`, lalu `omarchy-restart-shell`.
-- **Suara tidak bunyi**: cek `omarchy bar get oma-minum sound` harus `true`; jalur `edge-tts` butuh internet — sebagai gantinya setup model suara Omarchy (`omarchy models use best voice`) atau pasang `espeak-ng`.
+- **Suara tidak bunyi**: cek `omarchy bar get oma-minum sound` harus `true`, lalu siapkan suara lokal: setup model suara Omarchy (`omarchy models use best voice`) atau pasang `espeak-ng`. Suara bersifat lokal/offline; tanpa keduanya hanya notifikasi visual yang tampil.
 - **Bahasa tidak berubah**: jalankan `omarchy bar set oma-minum language id`, lalu restart shell bila label bar belum berubah.
 - **Hitung mundur terasa mundur dari awal**: restart shell mengulang hitung mundur dari `intervalMinutes` penuh; klik kanan widget untuk mencatat minum dan memulai siklus baru.
 

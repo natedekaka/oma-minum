@@ -191,9 +191,9 @@ BarWidget {
     speak(tr("water.notifyTitle") + ". " + tr("water.notifyBody"))
   }
 
-  // Voice notification: Omarchy voice model first (once set up), then a
-  // local espeak if present, then an edge-tts neural voice played with
-  // pw-play. The text is passed as a positional argument, never
+  // Voice notification, local only: Omarchy voice model first (once set
+  // up), then a local espeak if present. Nothing is sent to a network
+  // service. The text is passed as a positional argument, never
   // interpolated into the script; the words come from our own catalogs.
   function speak(text) {
     if (!soundEnabled || text === "")
@@ -202,10 +202,7 @@ BarWidget {
       't="$1"; lang="$2"; ' +
       'if command -v omarchy-voice >/dev/null 2>&1; then omarchy-voice say "$t" >/dev/null 2>&1 && exit 0; fi; ' +
       'if command -v espeak-ng >/dev/null 2>&1; then exec espeak-ng -v "$lang" -s 165 "$t"; fi; ' +
-      'if command -v espeak >/dev/null 2>&1; then exec espeak -v "$lang" -s 165 "$t"; fi; ' +
-      'case "$lang" in id) voice=id-ID-GadisNeural;; ms) voice=ms-MY-YasminNeural;; *) voice=en-US-AriaNeural;; esac; ' +
-      'd="${XDG_RUNTIME_DIR:-$HOME/.local/state}"; mkdir -p "$d"; f="$d/oma-minum-say.mp3"; rm -f "$f"; ' +
-      'if command -v uvx >/dev/null 2>&1 && uvx edge-tts@7.4.2 --voice "$voice" --text "$t" --write-media "$f" >/dev/null 2>&1 && command -v pw-play >/dev/null 2>&1; then pw-play "$f" >/dev/null 2>&1; rm -f "$f"; fi'
+      'if command -v espeak >/dev/null 2>&1; then exec espeak -v "$lang" -s 165 "$t"; fi'
     Util.execArgv(["bash", "-c", script, "bash", text, voiceLanguage])
   }
 
