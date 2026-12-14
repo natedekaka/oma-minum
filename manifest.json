@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "oma-minum",
   "name": "Oma Minum",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "author": "daniarsyah",
   "license": "MIT",
   "description": "Reminds you to drink water on a timer, with a daily glass counter",

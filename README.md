@@ -1,6 +1,6 @@
 # Oma Minum — `oma-minum`
 
-A bar-widget plugin for the [Omarchy](https://omarchy.org) shell that reminds you to drink water on a timer: a countdown with progress track in the bar, a details popup with a daily glass tracker, and visual + spoken notifications when a drink is due, recorded, or the daily goal is reached. Spoken notifications follow the widget's own language setting (`system` / `id` / `en`).
+A bar-widget plugin for the [Omarchy](https://omarchy.org) shell that reminds you to drink water on a timer: a countdown with progress track in the bar, a details popup with a daily glass tracker, and visual + spoken notifications when a drink is due, recorded, or the daily goal is reached. Spoken notifications can follow a separate spoken-language setting (`system` / `id` / `en` / `both`).
 
 ![Popup](images/popup.png)
 
@@ -78,17 +78,19 @@ Timer hanya berjalan selama widget terpasang di bar. Catatan gelas disimpan di m
 | `intervalMinutes` | `60` | 1–480 | `omarchy bar set oma-minum intervalMinutes 45` |
 | `dailyGoal` | `8` | 1–20 | `omarchy bar set oma-minum dailyGoal 6` |
 | `language` | `system` | `system` / `id` / `en` | `omarchy bar set oma-minum language id` |
+| `spokenLanguage` | `system` | `system` / `id` / `en` / `both` | `omarchy bar set oma-minum spokenLanguage en` |
 | `sound` | `true` | `true` / `false` | `omarchy bar set oma-minum sound false` |
 
 Catatan:
 
 - `intervalMinutes` berlaku penuh pada siklus berikutnya (saat minum berikutnya dicatat atau shell direstart); hitung mundur yang sedang berjalan tidak diubah di tengah.
-- `language: system` mengikuti bahasa yang dipilih di Setup > Region > Language; `id`/`en` mengunci widget ini ke satu bahasa, termasuk suaranya.
+- `language: system` mengikuti bahasa yang dipilih di Setup > Region > Language; `id`/`en` mengunci tampilan widget ke satu bahasa.
+- `spokenLanguage` mengatur bahasa teks yang dibunyikan secara terpisah dari tampilan: `system` mengikuti `language`, `id`/`en` mengunci ke satu bahasa, `both` membunyikan versi Indonesia lalu Inggris dalam satu pengumuman.
 - Pergantian setting umumnya langsung berlaku. Bila tampilan tidak berubah, restart shell dengan `omarchy-restart-shell`.
 
 ### Notifikasi suara
 
-Urutan mesin suara yang dicoba widget, semuanya lokal dan offline: `omarchy-voice say` (model suara Omarchy, bila sudah disetup) → `espeak-ng -v <lang>` → `espeak -v <lang>`. Tidak ada teks pengingat yang dikirim ke layanan online. Kegagalan suara tidak mengganggu notifikasi visual.
+Urutan mesin suara yang dicoba widget, semuanya lokal dan offline: `omarchy-voice say` (model suara Omarchy, bila sudah disetup) → `espeak-ng -v <lang>` → `espeak -v <lang>`. Tidak ada teks pengingat yang dikirim ke layanan online. Catatan: voice bawaan Kokoro Omarchy (preset `woman`/`man` dan `af_*`/`am_*`) adalah suara bahasa Inggris, sehingga pengumuman `en` terdengar paling natural; teks Indonesia tetap dibacakan voice yang sama dengan aksen Inggris. Kegagalan suara tidak mengganggu notifikasi visual.
 
 Frasa yang dibunyikan (contoh Bahasa Indonesia / English):
 

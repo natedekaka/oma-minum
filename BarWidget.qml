@@ -42,7 +42,11 @@ BarWidget {
   readonly property string uiLanguage: (languageSetting === "id" || languageSetting === "en")
     ? languageSetting
     : (systemLanguage === "id" ? "id" : "en")
-  readonly property string voiceLanguage: uiLanguage
+  readonly property string spokenLanguageSetting: String(setting("spokenLanguage", "system") || "system").toLowerCase()
+  readonly property string spokenLanguage: (spokenLanguageSetting === "id" || spokenLanguageSetting === "en" || spokenLanguageSetting === "both")
+    ? spokenLanguageSetting
+    : uiLanguage
+  readonly property string voiceLanguage: spokenLanguage === "en" ? "en" : "id"
   readonly property bool soundEnabled: boolSetting("sound", true)
 
   readonly property string i18nDir: String(Qt.resolvedUrl("i18n")).replace(/^file:\/\//, "").replace(/\/+$/, "")
@@ -116,6 +120,21 @@ BarWidget {
     return fallback !== undefined ? fallback : key
   }
 
+  function spokenLine(lang, titleKey, bodyKey, bodyArg) {
+    var cat = lang === "id" ? catalogId : catalogEn
+    var title = pickPlural(cat[titleKey], 2) || pickPlural(catalogEn[titleKey], 2) || titleKey
+    var body = pickPlural(cat[bodyKey], 2) || pickPlural(catalogEn[bodyKey], 2) || bodyKey
+    if (bodyArg !== undefined)
+      body = body.arg(bodyArg)
+    return title + ". " + body
+  }
+
+  function spokenText(titleKey, bodyKey, bodyArg) {
+    if (spokenLanguage === "both")
+      return spokenLine("id", titleKey, bodyKey, bodyArg) + " " + spokenLine("en", titleKey, bodyKey, bodyArg)
+    return spokenLine(spokenLanguage, titleKey, bodyKey, bodyArg)
+  }
+
   function dayKey(date) {
     var month = String(date.getMonth() + 1)
     var day = String(date.getDate())
@@ -176,9 +195,9 @@ BarWidget {
     if (glassesToday === dailyGoal) {
       Util.execArgv(["omarchy-notification-send", "-g", "\u{F01AB}",
         tr("water.goalTitle"), tr("water.goalBody")])
-      speak(tr("water.goalTitle") + ". " + tr("water.goalBody"))
+      speak(spokenText("water.goalTitle", "water.goalBody"))
     } else {
-      speak(tr("water.drankTitle") + ". " + tr("water.drankBody").arg(Commons.I18n.formatNumber(intervalMinutes)))
+      speak(spokenText("water.drankTitle", "water.drankBody", Commons.I18n.formatNumber(intervalMinutes)))
     }
   }
 
@@ -188,7 +207,7 @@ BarWidget {
     notified = true
     Util.execArgv(["omarchy-notification-send", "-g", "\u{F01AB}", "-u", "normal",
       tr("water.notifyTitle"), tr("water.notifyBody")])
-    speak(tr("water.notifyTitle") + ". " + tr("water.notifyBody"))
+    speak(spokenText("water.notifyTitle", "water.notifyBody"))
   }
 
   // Voice notification, local only: Omarchy voice model first (once set
