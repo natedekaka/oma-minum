@@ -1,4 +1,6 @@
 import QtQuick
+import Quickshell
+import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -54,14 +56,34 @@ BarWidget {
   readonly property var catalogId: parseCatalog(idFile.text)
   readonly property var catalog: uiLanguage === "id" ? catalogId : catalogEn
 
+  readonly property string statePath: (Quickshell.env("XDG_STATE_HOME")
+    || (Quickshell.env("HOME") + "/.local/state")) + "/omarchy/oma-minum/state.json"
+  property bool stateLoaded: false
+  property bool stateDirty: false
+  property bool savePending: false
+  property double lastSpeakAt: 0
+
   WatchedFile { id: enFile; path: root.i18nDir + "/en.json" }
   WatchedFile { id: idFile; path: root.i18nDir + "/id.json" }
+  WatchedFile {
+    id: stateFile
+    path: root.statePath
+  }
 
   function clamped(value, fallback, min, max) {
     var n = Number(value)
     if (isNaN(n)) n = fallback
     return Math.max(min, Math.min(max, Math.round(n)))
   }
+
+  onIntervalMinutesChanged: {
+    var maxSec = intervalMinutes * 60
+    if (remainingSeconds > maxSec)
+      remainingSeconds = maxSec
+    scheduleSave()
+  }
+  onDailyGoalChanged: scheduleSave()
+  onLanguageSettingChanged: {}
 
   function fractionNum(n) {
     return Math.max(0, Math.min(1, n))
@@ -199,15 +221,44 @@ BarWidget {
     } else {
       speak(spokenText("water.drankTitle", "water.drankBody", Commons.I18n.formatNumber(intervalMinutes)))
     }
+    scheduleSave()
   }
 
-  function notifyDue() {
+  function undoLastDrink() {
+    if (glassesToday <= 0)
+      return
+    rollDayIfNeeded(new Date())
+    glassesToday = Math.max(0, glassesToday - 1)
+    lastDrinkAt = null
+    lastTickAt = new Date()
+    remainingSeconds = intervalMinutes * 60
+    notified = false
+    Util.execArgv(["omarchy-notification-send", "-g", "\u{F01AB}",
+      tr("water.undoTitle"), tr("water.undoBody")])
+    scheduleSave()
+  }
+
+  function snooze(minutes) {
+    var mins = clamped(minutes, 5, 1, 60)
+    remainingSeconds = mins * 60
+    lastTickAt = new Date()
+    notified = false
+    Util.execArgv(["omarchy-notification-send", "-g", "\u{F01AB}",
+      tr("water.snoozedTitle"), tr("water.snoozedBody").arg(Commons.I18n.formatNumber(mins))])
+    scheduleSave()
+  }
+
+  function notifyDue(lateMinutes) {
     if (notified)
       return
     notified = true
+    var body = (lateMinutes && lateMinutes >= 5)
+      ? tr("water.lateNotifyBody").arg(Commons.I18n.formatNumber(lateMinutes))
+      : tr("water.notifyBody")
     Util.execArgv(["omarchy-notification-send", "-g", "\u{F01AB}", "-u", "normal",
-      tr("water.notifyTitle"), tr("water.notifyBody")])
-    speak(spokenText("water.notifyTitle", "water.notifyBody"))
+      tr("water.notifyTitle"), body])
+    speak(spokenText("water.notifyTitle", (lateMinutes && lateMinutes >= 5) ? "water.lateNotifyBody" : "water.notifyBody",
+      (lateMinutes && lateMinutes >= 5) ? Commons.I18n.formatNumber(lateMinutes) : undefined))
   }
 
   // Voice notification, local only: Omarchy voice model first (once set
@@ -217,6 +268,10 @@ BarWidget {
   function speak(text) {
     if (!soundEnabled || text === "")
       return
+    var now = Date.now()
+    if (now - lastSpeakAt < 4000)
+      return
+    lastSpeakAt = now
     var script =
       't="$1"; lang="$2"; ' +
       'if command -v omarchy-voice >/dev/null 2>&1; then omarchy-voice say "$t" >/dev/null 2>&1 && exit 0; fi; ' +
@@ -227,10 +282,100 @@ BarWidget {
 
   function close() { popupOpen = false }
 
+  function scheduleSave() {
+    if (!stateLoaded)
+      return
+    stateDirty = true
+    saveTimer.restart()
+  }
+
+  function flushSave() {
+    if (!stateLoaded || !stateDirty || saveProcess.running) {
+      if (stateDirty && saveProcess.running)
+        savePending = true
+      return
+    }
+    var payload = JSON.stringify({
+      version: 1,
+      countDay: countDay,
+      glassesToday: glassesToday,
+      lastDrinkAt: lastDrinkAt ? lastDrinkAt.toISOString() : null,
+      remainingSeconds: remainingSeconds,
+      notified: notified,
+      lastTickAt: lastTickAt ? lastTickAt.toISOString() : null,
+      savedAt: (new Date()).toISOString()
+    })
+    saveProcess.payload = payload
+    saveProcess.command = ["bash", "-c",
+      "set -e; dir=$(dirname \"$1\"); mkdir -p \"$dir\"; tmp=$(mktemp \"$dir/.state.XXXXXX\"); printf '%s' \"$2\" > \"$tmp\"; mv -f \"$tmp\" \"$1\"",
+      "bash", statePath, payload]
+    stateDirty = false
+    saveProcess.running = true
+  }
+
+  function loadState() {
+    var raw = String(stateFile.text || "").trim()
+    if (!raw) {
+      remainingSeconds = intervalMinutes * 60
+      lastTickAt = new Date()
+      rollDayIfNeeded(lastTickAt)
+      stateLoaded = true
+      scheduleSave()
+      return
+    }
+    try {
+      var st = JSON.parse(raw)
+      var now = new Date()
+      var key = dayKey(now)
+      countDay = (typeof st.countDay === "string" && st.countDay) ? st.countDay : key
+      glassesToday = Math.max(0, Math.round(Number(st.glassesToday || 0)))
+      notified = st.notified === true
+      lastDrinkAt = st.lastDrinkAt ? new Date(st.lastDrinkAt) : null
+      if (lastDrinkAt && isNaN(lastDrinkAt.getTime())) lastDrinkAt = null
+      var savedTick = st.lastTickAt ? new Date(st.lastTickAt) : (st.savedAt ? new Date(st.savedAt) : null)
+      if (savedTick && isNaN(savedTick.getTime())) savedTick = null
+      var rem = Number(st.remainingSeconds)
+      if (isNaN(rem)) rem = intervalMinutes * 60
+      rem = Math.max(0, Math.round(rem))
+      rollDayIfNeeded(now)
+      if (countDay === key && savedTick) {
+        var elapsed = Math.floor((now.getTime() - savedTick.getTime()) / 1000)
+        if (elapsed > 0) rem = Math.max(0, rem - elapsed)
+      } else if (countDay !== key) {
+        glassesToday = 0
+        rem = intervalMinutes * 60
+        notified = false
+        countDay = key
+      }
+      remainingSeconds = Math.min(rem, intervalMinutes * 60)
+      lastTickAt = now
+      stateLoaded = true
+      // catch-up notification after restore (e.g. shell restart / wake)
+      if (remainingSeconds <= 0 && !notified) {
+        var lateMin = savedTick ? Math.floor((now.getTime() - savedTick.getTime()) / 60000) : 0
+        notifyDue(lateMin)
+      }
+      scheduleSave()
+    } catch (e) {
+      remainingSeconds = intervalMinutes * 60
+      lastTickAt = new Date()
+      rollDayIfNeeded(lastTickAt)
+      stateLoaded = true
+      scheduleSave()
+    }
+  }
+
   Component.onCompleted: {
-    remainingSeconds = intervalMinutes * 60
-    lastTickAt = new Date()
-    rollDayIfNeeded(lastTickAt)
+    // WatchedFile will trigger loadState() via onLoaded/onLoadFailed.
+    // Fallback in case neither fires (e.g. missing path handling differs).
+    startupLoadTimer.start()
+  }
+
+  Timer {
+    id: startupLoadTimer
+    interval: 300
+    repeat: false
+    onTriggered: if (!root.stateLoaded) root.loadState()
   }
 
   // Subtract real elapsed seconds each tick, so sleep/suspend time counts
@@ -242,14 +387,42 @@ BarWidget {
     onTriggered: {
       var now = new Date()
       root.rollDayIfNeeded(now)
+      var lateMin = 0
       if (root.lastTickAt) {
         var elapsed = Math.floor((now.getTime() - root.lastTickAt.getTime()) / 1000)
-        if (elapsed > 0)
+        if (elapsed > 0) {
+          var before = root.remainingSeconds
           root.remainingSeconds = Math.max(0, root.remainingSeconds - elapsed)
+          if (before > 0 && root.remainingSeconds <= 0)
+            lateMin = Math.floor(Math.max(0, elapsed - before) / 60)
+        }
       }
       root.lastTickAt = now
       if (root.remainingSeconds <= 0)
-        root.notifyDue()
+        root.notifyDue(lateMin)
+      // persist periodically (every ~30s) and on due transition
+      if (root.stateLoaded && (root.remainingSeconds % 30 === 0 || root.remainingSeconds === 0))
+        root.scheduleSave()
+    }
+  }
+
+  Timer {
+    id: saveTimer
+    interval: 400
+    repeat: false
+    onTriggered: root.flushSave()
+  }
+
+  Process {
+    id: saveProcess
+    property string payload: ""
+    command: []
+    onExited: function(exitCode) {
+      if (root.savePending || root.stateDirty) {
+        root.savePending = false
+        root.stateDirty = true
+        saveTimer.restart()
+      }
     }
   }
 
@@ -451,6 +624,32 @@ BarWidget {
         horizontalPadding: Style.spacing.controlPaddingX
         verticalPadding: Style.spacing.controlPaddingY
         onClicked: root.markDrank()
+      }
+
+      Row {
+        width: parent.width
+        spacing: Style.space(8)
+
+        Button {
+          width: (parent.width - parent.spacing) / 2
+          iconText: "\u{F0954}"
+          text: tr("water.snoozeButton")
+          foreground: Commons.Color.popups.text
+          horizontalPadding: Style.spacing.controlPaddingX
+          verticalPadding: Style.spacing.controlPaddingY
+          onClicked: root.snooze(5)
+        }
+
+        Button {
+          width: (parent.width - parent.spacing) / 2
+          iconText: "\u{F054C}"
+          text: tr("water.undoButton")
+          enabled: root.glassesToday > 0
+          foreground: Commons.Color.popups.text
+          horizontalPadding: Style.spacing.controlPaddingX
+          verticalPadding: Style.spacing.controlPaddingY
+          onClicked: root.undoLastDrink()
+        }
       }
     }
   }

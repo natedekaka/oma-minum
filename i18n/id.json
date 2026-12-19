@@ -4,7 +4,9 @@
   "water.inMinutes": "%1 mnt",
   "water.countdown": "%1:%2",
   "water.tooltip": "Air: %1. Klik kiri detail, klik kanan sudah minum",
-  "water.glasses": { "other": "%1 gelas hari ini (target %2)" },
+  "water.glasses": {
+    "other": "%1 gelas hari ini (target %2)"
+  },
   "water.lastDrank": "Terakhir minum pukul %1",
   "water.never": "Belum ada yang tercatat",
   "water.drankButton": "Sudah minum",
@@ -13,5 +15,12 @@
   "water.drankTitle": "Minum tercatat",
   "water.drankBody": "Pengingat berikutnya dalam %1 menit.",
   "water.goalTitle": "Target air tercapai",
-  "water.goalBody": "Target minum untuk hari ini sudah tercapai. Hebat."
+  "water.goalBody": "Target minum untuk hari ini sudah tercapai. Hebat.",
+  "water.snoozeButton": "Tunda 5 menit",
+  "water.undoButton": "Batalkan minum terakhir",
+  "water.snoozedTitle": "Pengingat ditunda",
+  "water.snoozedBody": "Pengingat berikutnya dalam %1 menit.",
+  "water.undoTitle": "Catatan dibatalkan",
+  "water.undoBody": "Catatan minum terakhir dibatalkan.",
+  "water.lateNotifyBody": "Kamu terlambat minum sekitar %1 menit. Minum segelas air sekarang."
 }
